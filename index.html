@@ -1,0 +1,1022 @@
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Project Albedo | DIGITAL SANCTUARY</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries">
+    /**
+     * 1. THE OBSERVER SYSTEM (SanctuaryState)
+     */
+    const SanctuaryState = (() => {
+        const state = {
+            xp: 75,
+            progress1: 88,
+            progress2: 42,
+            integrity: 'Verified',
+            logs: [],
+            activeTask: null
+        };
+
+        const handler = {
+            set(target, prop, value) {
+                target[prop] = value;
+                if (prop === 'xp') {
+                    if (value >= 100) {
+                        document.body.classList.add('state-ascended');
+                        document.getElementById('grad-stop-1').style.stopColor = '#F59E0B';
+                        document.getElementById('grad-stop-2').style.stopColor = '#B45309';
+                    } else {
+                        document.body.classList.remove('state-ascended');
+                        document.getElementById('grad-stop-1').style.stopColor = '#10B981';
+                        document.getElementById('grad-stop-2').style.stopColor = '#06B6D4';
+                    }
+                }
+                render();
+                return true;
+            }
+        };
+
+        const proxy = new Proxy(state, handler);
+
+        function render() {
+            if (document.getElementById('xp-level')) {
+                document.getElementById('xp-level').innerText = proxy.xp;
+                const circle = document.getElementById('xp-circle');
+                const circumference = 2 * Math.PI * 88;
+                const offset = circumference - (proxy.xp / 100) * circumference;
+                circle.style.strokeDashoffset = offset;
+            }
+            if (document.getElementById('progress-val-1')) {
+                document.getElementById('progress-val-1').innerText = `${proxy.progress1}%`;
+                document.getElementById('progress-bar-1').style.width = `${proxy.progress1}%`;
+                document.getElementById('progress-val-2').innerText = `${proxy.progress2}%`;
+                document.getElementById('progress-bar-2').style.width = `${proxy.progress2}%`;
+            }
+            if (document.getElementById('integrity-status')) {
+                document.getElementById('integrity-status').innerText = `Integrity: ${proxy.integrity}`;
+                document.getElementById('sphere-status').innerText = `SECURE_SESSION_ACTIVE | Integrity: ${proxy.integrity === 'Verified' ? 'Nominal' : (proxy.integrity === 'RESETTING...' ? 'GLITCHING' : 'Compromised')}`;
+            }
+        }
+
+        return {
+            getState: () => proxy,
+            addLog: (msg) => {
+                const container = document.getElementById('log-container');
+                if (!container) return;
+                const div = document.createElement('div');
+                div.className = 'typewriter-line';
+                div.innerHTML = `<span class="text-emerald-500/50">&gt;</span> ${msg}`;
+                container.prepend(div);
+                if (container.children.length > 10) container.removeChild(container.lastChild);
+            },
+            increaseProgress: () => {
+                proxy.progress1 = Math.min(100, proxy.progress1 + 2);
+                proxy.progress2 = Math.min(100, proxy.progress2 + 1);
+                SanctuaryState.addLog(`FLOW_SYNC: Cognitive load +1%`);
+            },
+            logAchievement: (e) => {
+                proxy.xp = Math.min(100, proxy.xp + 5);
+                triggerBurst(e.clientX, e.clientY);
+                SanctuaryState.addLog(`ACHIEVEMENT_UNLOCKED: +5 XP`);
+                triggerSphereInsight();
+            },
+            ascendProtocol: (e) => {
+                proxy.xp = 0;
+                proxy.integrity = 'RESETTING...';
+                triggerBurst(e.clientX, e.clientY);
+                SanctuaryState.addLog(`PROTOCOL_ASCENSION_INITIALIZED`);
+                setTimeout(() => { 
+                    proxy.xp = 5; 
+                    proxy.integrity = 'Verified';
+                    SanctuaryState.addLog(`INTEGRITY_RESTORED`);
+                }, 2000);
+            }
+        };
+    })();
+
+    SanctuaryState.getState().xp = 75;
+
+    /**
+     * 2. UI & COSMIC STAGE
+     */
+    const starContainer = document.getElementById('star-container');
+    for (let i = 0; i < 120; i++) {
+        const star = document.createElement('div');
+        star.className = 'star';
+        const size = Math.random() * 2 + 0.5 + 'px';
+        star.style.width = size;
+        star.style.height = size;
+        star.style.top = Math.random() * 100 + '%';
+        star.style.left = Math.random() * 100 + '%';
+        star.style.opacity = Math.random();
+        starContainer.appendChild(star);
+        setInterval(() => star.style.opacity = Math.random(), 3000 + Math.random() * 2000);
+    }
+
+    const sphere = document.getElementById('ai-sphere-container');
+    const spherePearl = sphere.querySelector('.ai-pearl');
+    const sphereTrigger = document.getElementById('ai-sphere-trigger');
+    let sX = window.innerWidth - 300, sY = 100;
+    let targetSX = sX, targetSY = sY;
+    let mouseX = 0, mouseY = 0;
+
+    window.addEventListener('mousemove', (e) => {
+        mouseX = e.clientX;
+        mouseY = e.clientY;
+    });
+
+    /**
+     * 3. [CONSTELLATION_PROTOCOL]: NEURAL FABRIC SYSTEM
+     */
+    const fabric = document.getElementById('neural-fabric-layer');
+    let paths = [];
+    const hubs = ['forge', 'archives', 'sovereign'];
+
+    function createNeuralFabric() {
+        paths = [];
+        fabric.querySelectorAll('.neural-path').forEach(p => p.remove());
+        hubs.forEach(id => {
+            const el = document.querySelector(`[data-hub="${id}"]`);
+            if (el) {
+                const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+                path.setAttribute("class", "neural-path");
+                fabric.appendChild(path);
+                paths.push({ el: path, hub: el, id: id });
+            }
+        });
+    }
+
+    function updateCosmicStage() {
+        // Physics Engine: Smooth Lerp
+        targetSX = mouseX - 24;
+        targetSY = mouseY - 24;
+        sX += (targetSX - sX) * 0.12;
+        sY += (targetSY - sY) * 0.12;
+        sphere.style.transform = `translate3d(${sX}px, ${sY}px, 0)`;
+
+        const sxMid = sX + 24;
+        const syMid = sY + 24;
+
+        paths.forEach(p => {
+            const rect = p.hub.getBoundingClientRect();
+            const hX = rect.left + rect.width / 2;
+            const hY = rect.top + rect.height / 2;
+
+            // Organic Quadratic Bezier Arcs
+            const cpX = sxMid + (hX - sxMid) * 0.5;
+            const cpY = syMid;
+            const d = `M ${sxMid} ${syMid} Q ${cpX} ${cpY}, ${hX} ${hY}`;
+            p.el.setAttribute("d", d);
+
+            // Proximity Detection (350px)
+            const dist = Math.hypot(sxMid - hX, syMid - hY);
+            const isIgnited = dist < 350;
+            
+            p.el.classList.toggle('ignited', isIgnited);
+            p.hub.classList.toggle('active-proximity', isIgnited);
+
+            // Card Tilting
+            const mDist = Math.hypot(mouseX - hX, mouseY - hY);
+            if (mDist < 400) {
+                const force = (400 - mDist) / 400;
+                const tiltX = (mouseY - hY) / 30 * force;
+                const tiltY = -(mouseX - hX) / 30 * force;
+                p.hub.style.transform = `perspective(1000px) rotateX(${tiltX}deg) rotateY(${tiltY}deg) scale(${1 + (0.01 * force)})`;
+                p.hub.style.setProperty('--mouse-x', `${((mouseX - rect.left) / rect.width) * 100}%`);
+                p.hub.style.setProperty('--mouse-y', `${((mouseY - rect.top) / rect.height) * 100}%`);
+            } else {
+                p.hub.style.transform = 'perspective(1000px) rotateX(0) rotateY(0) scale(1)';
+            }
+        });
+
+        requestAnimationFrame(updateCosmicStage);
+    }
+
+    // Deep Dive Interaction
+    sphereTrigger.addEventListener('click', () => {
+        const isActive = document.body.classList.toggle('deep-dive-active');
+        spherePearl.classList.toggle('insight-active', isActive);
+        
+        if (isActive) {
+            SanctuaryState.addLog("DEEP_DIVE_INITIATED");
+        } else {
+            SanctuaryState.addLog("SURFACING_TO_DASHBOARD");
+        }
+    });
+
+    function updateClock() {
+        const now = new Date();
+        document.getElementById('system-clock').innerText = now.toLocaleTimeString('en-GB', { hour12: false });
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    function triggerSphereInsight() {
+        spherePearl.classList.add('insight-active');
+        setTimeout(() => spherePearl.classList.remove('insight-active'), 2000);
+    }
+
+    function triggerBurst(x, y) {
+        const burst = document.createElement('div');
+        burst.className = 'burst-effect';
+        burst.style.left = `${x - 50}px`;
+        burst.style.top = `${y - 50}px`;
+        document.body.appendChild(burst);
+        setTimeout(() => burst.remove(), 800);
+    }
+
+    // Initialization
+    window.addEventListener('load', () => {
+        createNeuralFabric();
+        updateCosmicStage();
+        
+        setTimeout(() => {
+            SanctuaryState.addLog("SYSTEM_READY: v4.3 IMMENSE LIVE");
+            SanctuaryState.addLog("TRIAL_SESSION: Waiting for user input...");
+        }, 800);
+    });
+
+    window.addEventListener('resize', createNeuralFabric);
+
+    document.getElementById('logout-btn').addEventListener('click', () => {
+        SanctuaryState.addLog("TERMINATING_NEURAL_LINK...");
+        setTimeout(() => location.reload(), 1200);
+    });</script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@100..900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        @keyframes pulse-bg {
+            0%, 100% { background-position: 50% 50%; }
+            50% { background-position: 52% 48%; }
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(circle at center, #0F172A 0%, #020617 100%);
+            background-size: 150% 150%;
+            animation: pulse-bg 20s ease-in-out infinite;
+            color: #e5e2e1;
+            overflow-x: hidden;
+            min-height: 100vh;
+            perspective: 1000px;
+            letter-spacing: -0.01em;
+            transition: background 1s ease;
+        }
+
+        /* Celestial Theme / Ascended State */
+        body.state-ascended {
+            background: radial-gradient(circle at center, #050505 0%, #000000 100%);
+        }
+
+        body.state-ascended .text-emerald-400,
+        body.state-ascended .text-emerald-500,
+        body.state-ascended .text-[#10B981] {
+            color: #F59E0B !important;
+        }
+
+        body.state-ascended .bg-emerald-500,
+        body.state-ascended .bg-emerald-500\/10 {
+            background-color: rgba(245, 158, 11, 0.1) !important;
+        }
+        
+        body.state-ascended .bg-emerald-500 {
+            background-color: #F59E0B !important;
+        }
+
+        body.state-ascended .border-emerald-500,
+        body.state-ascended .border-emerald-500\/20,
+        body.state-ascended .border-emerald-500\/30,
+        body.state-ascended .border-emerald-500\/50 {
+            border-color: rgba(245, 158, 11, 0.3) !important;
+        }
+
+        body.state-ascended .progress-glow {
+            filter: drop-shadow(0 0 8px #F59E0B);
+        }
+
+        body.state-ascended .active-proximity {
+            border-color: rgba(245, 158, 11, 0.6) !important;
+            box-shadow: 0 0 50px rgba(245, 158, 11, 0.2) !important;
+        }
+
+        /* High-Fidelity Glass Depth */
+        .glass-card {
+            backdrop-filter: blur(20px) saturate(180%);
+            background: rgba(15, 23, 42, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 
+                0 4px 6px -1px rgba(0, 0, 0, 0.1), 
+                0 2px 4px -1px rgba(0, 0, 0, 0.06),
+                inset 0 1px 1px 0 rgba(255, 255, 255, 0.05),
+                0 20px 25px -5px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease, border-color 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Deep Dive State */
+        .deep-dive-active main > *:not(.flipping-card),
+        .deep-dive-active nav,
+        .deep-dive-active aside,
+        .deep-dive-active footer,
+        .deep-dive-active #neural-fabric-layer {
+            filter: blur(20px);
+            pointer-events: none;
+            opacity: 0.3;
+        }
+
+        .flipping-card {
+            position: fixed !important;
+            z-index: 100 !important;
+            transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            margin: 0 !important;
+        }
+
+        .glass-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(255, 255, 255, 0.06) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .font-black-tight {
+            font-weight: 900;
+            letter-spacing: -0.05em;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+        }
+
+        .sanctuary-gradient {
+            background: conic-gradient(from 180deg at 50% 50%, #10B981 0%, #3b82f6 40%, #F59E0B 70%, #10B981 100%);
+        }
+
+        .neon-glow {
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.3);
+        }
+
+        .progress-glow {
+            filter: drop-shadow(0 0 8px #10B981);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .ai-pearl {
+            background: radial-gradient(circle at 30% 30%, #ffffff 0%, #3b82f6 60%, #1e40af 100%);
+            transition: background 0.5s ease, transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .ai-pearl.insight-active {
+            background: radial-gradient(circle at 30% 30%, #ffffff 0%, #F59E0B 60%, #b45309 100%);
+            box-shadow: 0 0 40px rgba(245, 158, 11, 0.8) !important;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .animate-logo-float {
+            animation: float 4s ease-in-out infinite;
+        }
+
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        #neural-fabric-layer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 5;
+            overflow: visible;
+        }
+        .neural-path {
+            fill: none;
+            stroke: rgba(16, 185, 129, 0.05);
+            stroke-width: 1;
+            transition: stroke-opacity 0.5s ease, stroke 0.5s ease, stroke-width 0.3s ease;
+        }
+        body.state-ascended .neural-path {
+            stroke: rgba(245, 158, 11, 0.1);
+        }
+        .neural-path.ignited {
+            stroke: #10B981;
+            stroke-width: 2;
+            filter: drop-shadow(0 0 8px rgba(16, 185, 129, 0.8));
+            stroke-opacity: 0.8;
+        }
+        body.state-ascended .neural-path.ignited {
+            stroke: #F59E0B;
+            filter: drop-shadow(0 0 8px rgba(245, 158, 11, 0.8));
+        }
+
+        .data-pulse {
+            fill: #10B981;
+            filter: blur(2px);
+            box-shadow: 0 0 10px #10B981;
+        }
+        body.state-ascended .data-pulse {
+            fill: #F59E0B;
+        }
+
+        @keyframes holo-burst {
+            0% { transform: scale(1); opacity: 1; }
+            100% { transform: scale(3); opacity: 0; }
+        }
+        .burst-effect {
+            position: absolute;
+            width: 100px;
+            height: 100px;
+            background: radial-gradient(circle, rgba(245, 158, 11, 0.6) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 100;
+            animation: holo-burst 0.8s ease-out forwards;
+        }
+
+        .cube-container { perspective: 1000px; }
+        .cube { width: 100%; height: 100%; position: relative; transform-style: preserve-3d; transition: transform 0.5s ease; }
+        .cube-face {
+            position: absolute;
+            width: 100px;
+            height: 100px;
+            border: 1px solid rgba(16, 185, 129, 0.4);
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0%, rgba(16, 185, 129, 0.03) 50%, rgba(255, 255, 255, 0.05) 100%);
+            backdrop-filter: blur(8px);
+        }
+        body.state-ascended .cube-face {
+            border-color: rgba(245, 158, 11, 0.4);
+        }
+        .front  { transform: rotateY(0deg) translateZ(50px); }
+        .back   { transform: rotateY(180deg) translateZ(50px); }
+        .right  { transform: rotateY(90deg) translateZ(50px); }
+        .left   { transform: rotateY(-90deg) translateZ(50px); }
+        .top    { transform: rotateX(90deg) translateZ(50px); }
+        .bottom { transform: rotateX(-90deg) translateZ(50px); }
+        @keyframes cube-rotate { 0% { transform: rotateX(0deg) rotateY(0deg); } 100% { transform: rotateX(360deg) rotateY(360deg); } }
+        .animate-cube-rotate { animation: cube-rotate 15s linear infinite; }
+        .animate-cube-rotate-reverse { animation: cube-rotate 20s linear infinite reverse; }
+
+        .typewriter-line {
+            display: block;
+            white-space: nowrap;
+            overflow: hidden;
+            border-right: 2px solid transparent;
+            animation: typing 1.5s steps(40, end), blink-caret .75s step-end infinite;
+        }
+        @keyframes typing { from { width: 0 } to { width: 100% } }
+        @keyframes blink-caret { from, to { border-color: transparent } 50% { border-color: #10B981; } }
+        body.state-ascended @keyframes blink-caret { from, to { border-color: transparent } 50% { border-color: #F59E0B; } }
+
+        .custom-scrollbar::-webkit-scrollbar { width: 3px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(16, 185, 129, 0.3); border-radius: 10px; }
+        body.state-ascended .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(245, 158, 11, 0.3); }
+    
+        .active-proximity {
+            border-color: rgba(16, 185, 129, 0.6) !important;
+            box-shadow: 0 0 50px rgba(16, 185, 129, 0.2) !important;
+            filter: brightness(1.1);
+        }
+
+        /* Centerpiece Logo Styles */
+        .prism-logo-container {
+            width: 128px;
+            height: 128px;
+            position: relative;
+            cursor: pointer;
+            filter: drop-shadow(0 0 15px rgba(30, 58, 138, 0.4));
+            transition: filter 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .prism-logo-container:hover {
+            filter: drop-shadow(0 0 25px rgba(245, 158, 11, 0.6));
+        }
+        .prism-logo-svg {
+            width: 100%;
+            height: 100%;
+            transition: transform 8s ease-in-out;
+        }
+        .prism-logo-container:hover .prism-logo-svg {
+            transform: rotate(360deg);
+        }
+        .prism-stroke {
+            fill: none;
+            stroke-width: 1.5;
+            stroke: url(#prism-gradient);
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+    </style>
+</head>
+<body class="flex flex-col selection:bg-emerald-500 selection:text-white">
+<div class="fixed inset-0 pointer-events-none z-0 overflow-hidden" id="star-container"></div>
+<svg id="neural-fabric-layer">
+<defs>
+<lineargradient id="emerald-cyan-grad" x1="0%" x2="100%" y1="0%" y2="100%">
+<stop id="grad-stop-1" offset="0%" style="stop-color:#10B981;stop-opacity:1"></stop>
+<stop id="grad-stop-2" offset="100%" style="stop-color:#06B6D4;stop-opacity:1"></stop>
+</lineargradient>
+</defs>
+</svg>
+<nav class="fixed top-0 w-full z-50 bg-[#0f172a]/70 backdrop-blur-2xl border-b border-white/5 flex justify-between items-center px-8 h-20 shadow-2xl">
+<div class="text-2xl font-black-tight tracking-tighter text-white drop-shadow-[0_0_15px_rgba(59,130,246,0.5)]">Project Albedo</div>
+<div class="hidden md:flex items-center gap-8 font-medium">
+<a class="text-white/60 hover:text-white transition-colors" href="#">Curriculum</a>
+<a class="text-white/60 hover:text-white transition-colors" href="#">Insights</a>
+<a class="text-[#10B981] border-b-2 border-[#10B981] pb-1" href="#">Learning Dashboard</a>
+<a class="text-white/60 hover:text-white transition-colors" href="#">Archives</a>
+</div>
+<div class="flex items-center gap-4">
+<button class="p-2 text-white/60 hover:bg-white/5 rounded-full transition-all">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+<div class="w-10 h-10 rounded-full border border-emerald-500/30 overflow-hidden">
+<img alt="User profile avatar" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDjodAjtMWiXs6JxR8IMFYR0gJEWOQ1K9dCzU1Xkmeh35f7ZaOYZj4Wj67kSih-_KEGPu-RIJEE0uigt373Q7ewUqp2hzH5mrkpIYavVB_Ys6ymcRsyX3bfnafLVVtMdXQaoIDQfmi6Dgz9Ac2zhiqBbCgF5FKussYu2ZDx9yZHOFxJps1TT7sucIkSRtU_VEzULbELNv2ChH72lPYTSTeWH9I6T8NXCh4hkqops7_PCQXd1QmexeQuvU_eSZKxhCaH-74vxARUtOUp"/>
+</div>
+</div>
+</nav>
+<aside class="hidden lg:flex flex-col p-6 gap-8 h-screen w-72 fixed left-0 top-0 z-40 bg-[#020617]/95 backdrop-blur-2xl border-r border-white/5 shadow-2xl pt-24">
+<div class="flex items-center gap-3 px-2">
+<div class="w-8 h-8 flex items-center justify-center">
+<svg class="w-full h-full" viewbox="0 0 32 32">
+<path d="M16 4 L22 10 L28 10 L28 16 L22 22 L16 28 L10 22 L4 16 L4 10 L10 10 Z" fill="none" stroke="#10B981" stroke-width="2"></path>
+<path d="M10 16 L16 22 L22 16 M16 22 L16 10" fill="none" stroke="#10B981" stroke-linecap="round" stroke-width="2"></path>
+</svg>
+</div>
+<div>
+<div class="text-[#10B981] font-bold font-black-tight">SECURE_SESSION_ACTIVE</div>
+<div class="text-[10px] text-white/40 uppercase tracking-widest" id="integrity-status">Integrity: Verified</div>
+</div>
+</div>
+<nav class="flex flex-col gap-2 flex-1">
+<a class="flex items-center gap-4 px-4 py-3 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 rounded-xl font-semibold" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">auto_stories</span>
+<span>Dashboard</span>
+</a>
+<a class="flex items-center gap-4 px-4 py-3 text-white/40 hover:text-white/80 transition-transform hover:translate-x-1 font-semibold" href="#">
+<span class="material-symbols-outlined">school</span>
+<span>Educational Hub</span>
+</a>
+<a class="flex items-center gap-4 px-4 py-3 text-white/40 hover:text-white/80 transition-transform hover:translate-x-1 font-semibold" href="#">
+<span class="material-symbols-outlined">workspace_premium</span>
+<span>Achievements</span>
+</a>
+</nav>
+<div class="mt-auto flex flex-col gap-2">
+<button class="w-full bg-[#0F172A] border border-white/10 text-white/70 py-3 rounded-xl font-bold tracking-tight hover:text-white hover:border-emerald-500/50 transition-all text-xs" id="logout-btn">
+            SECURE LOGOUT
+        </button>
+</div>
+</aside>
+<main class="flex-1 lg:ml-72 mt-20 p-8 z-10 relative">
+<div class="fixed z-50 flex items-center gap-4 pointer-events-none transition-all duration-300 ease-out" id="ai-sphere-container">
+<div class="bg-[#0f172a]/90 backdrop-blur-md border border-emerald-500/20 px-4 py-2 rounded-2xl text-[10px] font-bold text-emerald-400 shadow-xl" id="sphere-status">
+            SECURE_SESSION_ACTIVE | Integrity: Nominal
+        </div>
+<div class="relative w-12 h-12 flex items-center justify-center pointer-events-auto cursor-pointer" id="ai-sphere-trigger">
+<div class="w-12 h-12 rounded-full ai-pearl p-[1px] relative z-10 shadow-[0_0_20px_rgba(59,130,246,0.5)] flex items-center justify-center">
+<span class="material-symbols-outlined text-white text-xl" style="font-variation-settings: 'wght' 300;">auto_awesome</span>
+</div>
+</div>
+</div>
+<header class="flex flex-col items-center justify-center py-12 mb-8">
+<div class="prism-logo-container animate-logo-float">
+<svg class="prism-logo-svg" viewbox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<conicgradient cx="50%" cy="50%" id="prism-gradient">
+<stop offset="0%" stop-color="#10B981"></stop>
+<stop offset="40%" stop-color="#06B6D4"></stop>
+<stop offset="70%" stop-color="#F59E0B"></stop>
+<stop offset="100%" stop-color="#10B981"></stop>
+</conicgradient>
+</defs>
+<!-- Albedo Prism: Compass Star / Open Manual Hybrid -->
+<path class="prism-stroke" d="M50 10 L65 40 L95 50 L65 60 L50 90 L35 60 L5 L50 L35 40 Z"></path>
+<path class="prism-stroke" d="M50 35 L60 50 L50 65 L40 50 Z"></path>
+<path class="prism-stroke" d="M30 30 L50 45 L70 30"></path>
+<path class="prism-stroke" d="M30 70 L50 55 L70 70"></path>
+</svg>
+<div class="absolute inset-0 bg-blue-500/5 blur-[80px] -z-10 animate-pulse"></div>
+</div>
+<h1 class="text-4xl font-black-tight tracking-tighter mt-8 text-white drop-shadow-lg">ALBEDO PRISM</h1>
+<p class="text-emerald-400 font-medium tracking-[0.3em] uppercase text-xs mt-2 opacity-80">Personal Knowledge Sanctuary</p>
+</header>
+<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8">
+<section class="glass-card p-8 rounded-[1.5rem] flex flex-col gap-6" data-hub="forge" id="forge-card">
+<div class="flex justify-between items-start">
+<div>
+<h2 class="text-xl font-bold text-white flex items-center gap-2">
+<span class="material-symbols-outlined text-emerald-400">psychology</span>
+                        The Forge
+                    </h2>
+<p class="text-white/40 text-sm mt-1">Cognitive Refinement</p>
+</div>
+<span class="text-[10px] bg-emerald-500/10 border border-emerald-500/30 px-2 py-1 rounded text-emerald-400 uppercase tracking-tighter">Syncing Path...</span>
+</div>
+<div class="space-y-6">
+<div class="space-y-2">
+<div class="flex justify-between text-xs font-semibold text-white/80">
+<span>Generative AI Fundamentals</span>
+<span class="text-emerald-400" id="progress-val-1">88%</span>
+</div>
+<div class="h-1.5 w-full bg-white/5 rounded-full overflow-hidden">
+<div class="h-full bg-emerald-500 progress-glow transition-all duration-1000" id="progress-bar-1" style="width: 88%;"></div>
+</div>
+</div>
+<div class="space-y-2">
+<div class="flex justify-between text-xs font-semibold text-white/80">
+<span>Deep Learning Specialization</span>
+<span class="text-emerald-400" id="progress-val-2">42%</span>
+</div>
+<div class="h-1.5 w-full bg-white/5 rounded-full overflow-hidden">
+<div class="h-full bg-emerald-500 progress-glow transition-all duration-1000" id="progress-bar-2" style="width: 42%;"></div>
+</div>
+</div>
+</div>
+<button class="mt-auto w-full py-3 bg-emerald-500/5 border border-emerald-500/20 rounded-xl text-sm font-semibold hover:bg-emerald-500/10 text-emerald-100 transition-colors" id="continue-path-btn">
+                Continue Path
+            </button>
+</section>
+<section class="glass-card p-8 rounded-[1.5rem] flex flex-col gap-6" data-hub="archives">
+<div class="flex justify-between items-start">
+<div>
+<h2 class="text-xl font-bold text-white flex items-center gap-2">
+<span class="material-symbols-outlined text-blue-400">verified_user</span>
+                        The Archives
+                    </h2>
+<p class="text-white/40 text-sm mt-1">Verified Learning Logs</p>
+</div>
+<span class="text-[10px] text-blue-400 font-bold tracking-widest uppercase">Secured</span>
+</div>
+<div class="flex-1 space-y-4 overflow-y-auto pr-2 custom-scrollbar" id="archive-logs">
+<div class="p-4 bg-emerald-500/5 rounded-xl border-l-2 border-emerald-500">
+<div class="flex justify-between items-start mb-2">
+<span class="text-xs font-bold text-white">AI Ethics &amp; Safety</span>
+<span class="text-amber-500 text-xs font-mono">+120 XP</span>
+</div>
+<p class="text-[11px] text-white/40">Verified mastery of safety protocols.</p>
+</div>
+<div class="p-4 bg-white/5 rounded-xl border-l-2 border-white/10">
+<div class="flex justify-between items-start mb-2">
+<span class="text-xs font-bold text-white">Neural Net Architecture</span>
+<span class="text-amber-500 text-xs font-mono">+85 XP</span>
+</div>
+<p class="text-[11px] text-white/40">Deep dive into transformer logic.</p>
+</div>
+</div>
+<button class="w-full py-3 bg-blue-600 text-white rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition-all hover:bg-blue-500 shadow-lg shadow-blue-900/20" onclick="SanctuaryState.logAchievement(event)">
+                Log Achievement
+            </button>
+</section>
+<section class="glass-card p-8 rounded-[1.5rem] flex flex-col gap-8" data-hub="sovereign">
+<div class="flex justify-between items-start">
+<div>
+<h2 class="text-xl font-bold text-white flex items-center gap-2">
+<span class="material-symbols-outlined text-amber-500">military_tech</span>
+                        The Sovereign
+                    </h2>
+<p class="text-white/40 text-sm mt-1">Authority Level</p>
+</div>
+</div>
+<div class="flex flex-col items-center py-6 gap-6">
+<div class="relative w-48 h-48 flex items-center justify-center">
+<svg class="w-full h-full -rotate-90">
+<circle class="text-white/5" cx="96" cy="96" fill="transparent" r="88" stroke="currentColor" stroke-width="4"></circle>
+<circle class="text-amber-500 transition-all duration-1000" cx="96" cy="96" fill="transparent" id="xp-circle" r="88" stroke="currentColor" stroke-dasharray="552.92" stroke-dashoffset="138" stroke-width="8"></circle>
+</svg>
+<div class="absolute inset-0 flex flex-col items-center justify-center">
+<div class="text-[10px] text-amber-200 tracking-[0.3em] uppercase">Level</div>
+<div class="text-6xl font-black text-white leading-none" id="xp-level">75</div>
+</div>
+</div>
+</div>
+<button class="mt-auto w-full py-4 bg-amber-600/10 border border-amber-500/40 text-amber-100 rounded-xl text-xs font-black uppercase tracking-[0.2em] transition-all hover:bg-amber-600/20" onclick="SanctuaryState.ascendProtocol(event)">
+                Ascend Protocol
+            </button>
+</section>
+</div>
+<section class="mt-12 mb-20 p-8 glass-card rounded-[2rem] overflow-hidden" data-hub="vault">
+<div class="flex justify-between items-center mb-12">
+<div>
+<h2 class="text-2xl font-bold text-white tracking-tight">The Knowledge Vault</h2>
+<p class="text-white/40 text-sm">Neural Construct Repository</p>
+</div>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-16 py-10">
+<div class="flex flex-col items-center gap-8 group">
+<div class="cube-container w-24 h-24">
+<div class="cube animate-cube-rotate">
+<div class="cube-face front"></div>
+<div class="cube-face back"></div>
+<div class="cube-face right"></div>
+<div class="cube-face left"></div>
+<div class="cube-face top"></div>
+<div class="cube-face bottom"></div>
+</div>
+</div>
+<div class="text-center">
+<div class="text-white font-bold text-lg">Foundation-01</div>
+<div class="text-emerald-400 text-[10px] tracking-[0.2em] uppercase">Status: Unified</div>
+</div>
+</div>
+<div class="flex flex-col items-center gap-8 group">
+<div class="cube-container w-24 h-24">
+<div class="cube animate-cube-rotate-reverse">
+<div class="cube-face front bg-blue-500/10 border-blue-500/30"></div>
+<div class="cube-face back bg-blue-500/10 border-blue-500/30"></div>
+<div class="cube-face right bg-blue-500/10 border-blue-500/30"></div>
+<div class="cube-face left bg-blue-500/10 border-blue-500/30"></div>
+<div class="cube-face top bg-blue-500/10 border-blue-500/30"></div>
+<div class="cube-face bottom bg-blue-500/10 border-blue-500/30"></div>
+</div>
+</div>
+<div class="text-center">
+<div class="text-white font-bold text-lg">Ghost-v2</div>
+<div class="text-blue-400 text-[10px] tracking-[0.2em] uppercase">Status: Protected</div>
+</div>
+</div>
+<div class="flex flex-col items-center gap-8 group">
+<div class="cube-container w-24 h-24">
+<div class="cube animate-cube-rotate">
+<div class="cube-face front bg-amber-500/5 border-amber-500/20"></div>
+<div class="cube-face back bg-amber-500/5 border-amber-500/20"></div>
+<div class="cube-face right bg-amber-500/5 border-amber-500/20"></div>
+<div class="cube-face left bg-amber-500/5 border-amber-500/20"></div>
+<div class="cube-face top bg-amber-500/5 border-amber-500/20"></div>
+<div class="cube-face bottom bg-amber-500/5 border-amber-500/20"></div>
+</div>
+</div>
+<div class="text-center">
+<div class="text-white font-bold text-lg">Mastery-Alpha</div>
+<div class="text-amber-500 text-[10px] tracking-[0.2em] uppercase">Status: Active</div>
+</div>
+</div>
+</div>
+</section>
+</main>
+<footer class="w-full py-12 mt-auto bg-black/40 border-t border-white/5 flex flex-col items-center justify-center gap-4 z-20 backdrop-blur-md">
+<div class="text-white/20 text-3xl font-black-tight tracking-tighter uppercase">ALBEDO</div>
+<div class="flex gap-8 text-white/30 text-xs uppercase tracking-widest font-semibold">
+<a class="hover:text-emerald-400 transition-colors" href="#">Guidelines</a>
+<a class="hover:text-emerald-400 transition-colors" href="#">Ethics</a>
+<a class="hover:text-emerald-400 transition-colors" href="#">Library Terms</a>
+</div>
+<div class="text-white/30 text-[10px] uppercase tracking-widest mt-4">
+        © 2024 Project Albedo. DIGITAL_SANCTUARY v2.0 IMMENSE.
+    </div>
+</footer>
+<div class="fixed bottom-28 right-8 w-80 h-48 bg-[#0f172a]/80 backdrop-blur-xl border border-white/10 rounded-xl p-4 font-mono text-[11px] text-emerald-400/80 overflow-hidden pointer-events-none z-50 shadow-2xl" id="terminal-log">
+<div class="flex justify-between border-b border-white/10 pb-2 mb-2 font-bold">
+<span class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[14px]">terminal</span>
+            NEURAL_LOGS
+        </span>
+<span id="system-clock">00:00:00</span>
+</div>
+<div class="space-y-1.5 h-[calc(100%-35px)] overflow-hidden flex flex-col-reverse" id="log-container"></div>
+</div>
+<script>
+    /**
+     * 1. THE OBSERVER SYSTEM (SanctuaryState)
+     */
+    const SanctuaryState = (() => {
+        const state = {
+            xp: 75,
+            progress1: 88,
+            progress2: 42,
+            integrity: 'Verified',
+            logs: [],
+            activeTask: null
+        };
+
+        const handler = {
+            set(target, prop, value) {
+                target[prop] = value;
+                if (prop === 'xp') {
+                    if (value >= 100) {
+                        document.body.classList.add('state-ascended');
+                        document.getElementById('grad-stop-1').style.stopColor = '#F59E0B';
+                        document.getElementById('grad-stop-2').style.stopColor = '#B45309';
+                    } else {
+                        document.body.classList.remove('state-ascended');
+                        document.getElementById('grad-stop-1').style.stopColor = '#10B981';
+                        document.getElementById('grad-stop-2').style.stopColor = '#06B6D4';
+                    }
+                }
+                render();
+                return true;
+            }
+        };
+
+        const proxy = new Proxy(state, handler);
+
+        function render() {
+            if (document.getElementById('xp-level')) {
+                document.getElementById('xp-level').innerText = proxy.xp;
+                const circle = document.getElementById('xp-circle');
+                const circumference = 2 * Math.PI * 88;
+                const offset = circumference - (proxy.xp / 100) * circumference;
+                circle.style.strokeDashoffset = offset;
+            }
+            if (document.getElementById('progress-val-1')) {
+                document.getElementById('progress-val-1').innerText = `${proxy.progress1}%`;
+                document.getElementById('progress-bar-1').style.width = `${proxy.progress1}%`;
+                document.getElementById('progress-val-2').innerText = `${proxy.progress2}%`;
+                document.getElementById('progress-bar-2').style.width = `${proxy.progress2}%`;
+            }
+            if (document.getElementById('integrity-status')) {
+                document.getElementById('integrity-status').innerText = `Integrity: ${proxy.integrity}`;
+                document.getElementById('sphere-status').innerText = `SECURE_SESSION_ACTIVE | Integrity: ${proxy.integrity === 'Verified' ? 'Nominal' : (proxy.integrity === 'RESETTING...' ? 'GLITCHING' : 'Compromised')}`;
+            }
+        }
+
+        return {
+            getState: () => proxy,
+            addLog: (msg) => {
+                const container = document.getElementById('log-container');
+                if (!container) return;
+                const div = document.createElement('div');
+                div.className = 'typewriter-line';
+                div.innerHTML = `<span class="text-emerald-500/50">&gt;</span> ${msg}`;
+                container.prepend(div);
+                if (container.children.length > 10) container.removeChild(container.lastChild);
+            },
+            increaseProgress: () => {
+                proxy.progress1 = Math.min(100, proxy.progress1 + 2);
+                proxy.progress2 = Math.min(100, proxy.progress2 + 1);
+                SanctuaryState.addLog(`FLOW_SYNC: Cognitive load +1%`);
+            },
+            logAchievement: (e) => {
+                proxy.xp = Math.min(100, proxy.xp + 5);
+                triggerBurst(e.clientX, e.clientY);
+                SanctuaryState.addLog(`ACHIEVEMENT_UNLOCKED: +5 XP`);
+                triggerSphereInsight();
+            },
+            ascendProtocol: (e) => {
+                proxy.xp = 0;
+                proxy.integrity = 'RESETTING...';
+                triggerBurst(e.clientX, e.clientY);
+                SanctuaryState.addLog(`PROTOCOL_ASCENSION_INITIALIZED`);
+                setTimeout(() => { 
+                    proxy.xp = 5; 
+                    proxy.integrity = 'Verified';
+                    SanctuaryState.addLog(`INTEGRITY_RESTORED`);
+                }, 2000);
+            }
+        };
+    })();
+
+    SanctuaryState.getState().xp = 75;
+
+    /**
+     * 2. UI & COSMIC STAGE
+     */
+    const starContainer = document.getElementById('star-container');
+    for (let i = 0; i < 120; i++) {
+        const star = document.createElement('div');
+        star.className = 'star';
+        const size = Math.random() * 2 + 0.5 + 'px';
+        star.style.width = size;
+        star.style.height = size;
+        star.style.top = Math.random() * 100 + '%';
+        star.style.left = Math.random() * 100 + '%';
+        star.style.opacity = Math.random();
+        starContainer.appendChild(star);
+        setInterval(() => star.style.opacity = Math.random(), 3000 + Math.random() * 2000);
+    }
+
+    const sphere = document.getElementById('ai-sphere-container');
+    const spherePearl = sphere.querySelector('.ai-pearl');
+    const sphereTrigger = document.getElementById('ai-sphere-trigger');
+    let sX = window.innerWidth - 300, sY = 100;
+    let targetSX = sX, targetSY = sY;
+    let mouseX = 0, mouseY = 0;
+
+    window.addEventListener('mousemove', (e) => {
+        mouseX = e.clientX;
+        mouseY = e.clientY;
+    });
+
+    /**
+     * 3. [CONSTELLATION_PROTOCOL]: NEURAL FABRIC SYSTEM
+     */
+    const fabric = document.getElementById('neural-fabric-layer');
+    let paths = [];
+    const hubs = ['forge', 'archives', 'sovereign'];
+
+    function createNeuralFabric() {
+        paths = [];
+        fabric.querySelectorAll('.neural-path').forEach(p => p.remove());
+        hubs.forEach(id => {
+            const el = document.querySelector(`[data-hub="${id}"]`);
+            if (el) {
+                const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+                path.setAttribute("class", "neural-path");
+                fabric.appendChild(path);
+                paths.push({ el: path, hub: el, id: id });
+            }
+        });
+    }
+
+    function updateCosmicStage() {
+        // Physics Engine: Smooth Lerp
+        targetSX = mouseX - 24;
+        targetSY = mouseY - 24;
+        sX += (targetSX - sX) * 0.12;
+        sY += (targetSY - sY) * 0.12;
+        sphere.style.transform = `translate3d(${sX}px, ${sY}px, 0)`;
+
+        const sxMid = sX + 24;
+        const syMid = sY + 24;
+
+        paths.forEach(p => {
+            const rect = p.hub.getBoundingClientRect();
+            const hX = rect.left + rect.width / 2;
+            const hY = rect.top + rect.height / 2;
+
+            // Organic Quadratic Bezier Arcs
+            const cpX = sxMid + (hX - sxMid) * 0.5;
+            const cpY = syMid;
+            const d = `M ${sxMid} ${syMid} Q ${cpX} ${cpY}, ${hX} ${hY}`;
+            p.el.setAttribute("d", d);
+
+            // Proximity Detection (350px)
+            const dist = Math.hypot(sxMid - hX, syMid - hY);
+            const isIgnited = dist < 350;
+            
+            p.el.classList.toggle('ignited', isIgnited);
+            p.hub.classList.toggle('active-proximity', isIgnited);
+
+            // Card Tilting
+            const mDist = Math.hypot(mouseX - hX, mouseY - hY);
+            if (mDist < 400) {
+                const force = (400 - mDist) / 400;
+                const tiltX = (mouseY - hY) / 30 * force;
+                const tiltY = -(mouseX - hX) / 30 * force;
+                p.hub.style.transform = `perspective(1000px) rotateX(${tiltX}deg) rotateY(${tiltY}deg) scale(${1 + (0.01 * force)})`;
+                p.hub.style.setProperty('--mouse-x', `${((mouseX - rect.left) / rect.width) * 100}%`);
+                p.hub.style.setProperty('--mouse-y', `${((mouseY - rect.top) / rect.height) * 100}%`);
+            } else {
+                p.hub.style.transform = 'perspective(1000px) rotateX(0) rotateY(0) scale(1)';
+            }
+        });
+
+        requestAnimationFrame(updateCosmicStage);
+    }
+
+    // Deep Dive Interaction
+    sphereTrigger.addEventListener('click', () => {
+        const isActive = document.body.classList.toggle('deep-dive-active');
+        spherePearl.classList.toggle('insight-active', isActive);
+        
+        if (isActive) {
+            SanctuaryState.addLog("DEEP_DIVE_INITIATED");
+        } else {
+            SanctuaryState.addLog("SURFACING_TO_DASHBOARD");
+        }
+    });
+
+    function updateClock() {
+        const now = new Date();
+        document.getElementById('system-clock').innerText = now.toLocaleTimeString('en-GB', { hour12: false });
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    function triggerSphereInsight() {
+        spherePearl.classList.add('insight-active');
+        setTimeout(() => spherePearl.classList.remove('insight-active'), 2000);
+    }
+
+    function triggerBurst(x, y) {
+        const burst = document.createElement('div');
+        burst.className = 'burst-effect';
+        burst.style.left = `${x - 50}px`;
+        burst.style.top = `${y - 50}px`;
+        document.body.appendChild(burst);
+        setTimeout(() => burst.remove(), 800);
+    }
+
+    // Initialization
+    window.addEventListener('load', () => {
+        createNeuralFabric();
+        updateCosmicStage();
+        
+        setTimeout(() => {
+            SanctuaryState.addLog("SYSTEM_READY: v4.3 IMMENSE LIVE");
+            SanctuaryState.addLog("TRIAL_SESSION: Waiting for user input...");
+        }, 800);
+    });
+
+    window.addEventListener('resize', createNeuralFabric);
+
+    document.getElementById('logout-btn').addEventListener('click', () => {
+        SanctuaryState.addLog("TERMINATING_NEURAL_LINK...");
+        setTimeout(() => location.reload(), 1200);
+    });</script>
+</body></html>
